@@ -2,11 +2,14 @@ package dev.wrench.module.client;
 
 import dev.wrench.config.ProfileManager;
 import dev.wrench.core.Category;
+import dev.wrench.core.Keys;
 import dev.wrench.core.Module;
 import dev.wrench.core.ModuleManager;
 import dev.wrench.core.setting.BoolSetting;
 import dev.wrench.core.setting.ModeSetting;
+import dev.wrench.core.setting.NumberSetting;
 import dev.wrench.gui.Theme;
+import dev.wrench.render.Overlay;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -16,11 +19,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Watermark, module list and the accent color used by the whole UI. */
+/** Watermark, module list, accent color and a few global overlay settings. */
 public final class InterfaceModule extends Module {
     private final ModeSetting accent = add(new ModeSetting("Accent", "Pink", "Pink", "Violet", "Cyan", "Mint", "Rainbow"));
     private final BoolSetting watermark = add(new BoolSetting("Watermark", true));
     private final BoolSetting moduleList = add(new BoolSetting("Module list", true));
+    /** Nudges the field of view used by the ESP projection if boxes sit slightly off the targets. */
+    private final NumberSetting fovFix = add(new NumberSetting("ESP FOV fix", 0, -30, 30, 1));
+    private final BoolSetting debug = add(new BoolSetting("Debug info", false));
 
     public InterfaceModule() {
         super("Interface", Category.CLIENT, GLFW.GLFW_KEY_UNKNOWN);
@@ -35,22 +41,40 @@ public final class InterfaceModule extends Module {
 
     @Override
     public void onHud(DrawContext ctx, MinecraftClient mc) {
+        Overlay.fovFix = fovFix.d();
         TextRenderer tr = mc.textRenderer;
 
         if (watermark.on()) {
-            String title = "Wrench";
+            String name = "Wrench";
+            String info = ProfileManager.currentId();
+            String hint = Keys.name(ModuleManager.clickGui().getKey()) + " = menu";
             int x = 6;
             int y = 6;
-            int w = tr.getWidth(title) + 8 + tr.getWidth(ProfileManager.currentId()) + 8;
-            ctx.fill(x - 3, y - 3, x - 3 + w + 6, y + 11, 0x90000000);
-            ctx.fill(x - 3, y - 3, x - 1, y + 11, Theme.accent(0f));
-            int cx = x + 2;
-            for (int i = 0; i < title.length(); i++) {
-                String c = String.valueOf(title.charAt(i));
-                ctx.drawText(tr, c, cx, y, Theme.accent(i * 0.06f), true);
+            int nameW = tr.getWidth(name);
+            int infoW = tr.getWidth(info);
+            int w = 8 + nameW + 10 + infoW + 10 + tr.getWidth(hint) + 8;
+
+            ctx.fill(x, y, x + w, y + 16, 0xB0101018);
+            ctx.fill(x, y, x + w / 2, y + 1, Theme.accent(0f));
+            ctx.fill(x + w / 2, y, x + w, y + 1, Theme.accent(0.3f));
+            int cx = x + 8;
+            for (int i = 0; i < name.length(); i++) {
+                String c = String.valueOf(name.charAt(i));
+                ctx.drawText(tr, c, cx, y + 4, Theme.accent(i * 0.08f), true);
                 cx += tr.getWidth(c);
             }
-            ctx.drawText(tr, ProfileManager.currentId(), cx + 8, y, 0xFFA0A0B0, true);
+            int ix = x + 8 + nameW + 10;
+            ctx.fill(ix - 5, y + 4, ix - 4, y + 12, 0x60FFFFFF);
+            ctx.drawText(tr, info, ix, y + 4, 0xFFC8C8D8, false);
+            int hx = ix + infoW + 10;
+            ctx.fill(hx - 5, y + 4, hx - 4, y + 12, 0x60FFFFFF);
+            ctx.drawText(tr, hint, hx, y + 4, Theme.TEXT_DIM, false);
+
+            if (debug.on()) {
+                String d = "view " + (Overlay.viewOk ? "ok" : "off") + "   fov " + Math.round(Overlay.lastFov)
+                        + "   esp " + Overlay.espDrawn;
+                ctx.drawText(tr, d, x + 2, y + 20, Theme.TEXT_DIM, true);
+            }
         }
 
         if (moduleList.on()) {

@@ -27,7 +27,6 @@ import java.util.List;
 
 public final class ModuleManager {
     private static final List<Module> MODULES = new ArrayList<>();
-    private static final boolean[] PREV_DOWN = new boolean[GLFW.GLFW_KEY_LAST + 1];
 
     private static KillAura killAura;
     private static ClickGuiModule clickGui;
@@ -63,6 +62,7 @@ public final class ModuleManager {
                 Identifier.of(WrenchClient.MOD_ID, "overlay"),
                 (ctx, tickCounter) -> {
                     MinecraftClient mc = MinecraftClient.getInstance();
+                    sampleKeys(mc);
                     if (mc.player == null) return;
                     Overlay.partial = tickCounter.getTickProgress(false);
                     for (Module m : MODULES) {
@@ -89,30 +89,42 @@ public final class ModuleManager {
     }
 
     private static void tick(MinecraftClient mc) {
-        pollKeys(mc);
+        sampleKeys(mc);
+        processKeys(mc);
         if (mc.player == null || mc.world == null) return;
         for (Module m : MODULES) {
             if (m.isEnabled()) guarded(m, () -> m.onTick(mc));
         }
     }
 
-    /** Edge-detects every bound key. Tapping shorter than one tick (50 ms) can be missed. */
-    private static void pollKeys(MinecraftClient mc) {
-        long handle = mc.getWindow().getHandle();
-        boolean allow = mc.currentScreen == null;
-        boolean[] down = new boolean[MODULES.size()];
+    private static final boolean[] HELD = new boolean[GLFW.GLFW_KEY_LAST + 1];
+    private static final boolean[] LATCH = new boolean[GLFW.GLFW_KEY_LAST + 1];
 
-        for (int i = 0; i < MODULES.size(); i++) {
-            Module m = MODULES.get(i);
-            int k = m.getKey();
-            if (k < 0 || k > GLFW.GLFW_KEY_LAST) continue;
-            down[i] = GLFW.glfwGetKey(handle, k) == GLFW.GLFW_PRESS;
-            if (down[i] && !PREV_DOWN[k] && allow) m.toggle();
+    /** Runs every frame and every tick, so even a very short tap is caught. */
+    private static void sampleKeys(MinecraftClient mc) {
+        long handle = mc.getWindow().getHandle();
+        boolean open = mc.currentScreen == null;
+        for (Module m : MODULES) sampleKey(handle, m.getKey(), open);
+        sampleKey(handle, GLFW.GLFW_KEY_RIGHT_SHIFT, open);
+    }
+
+    private static void sampleKey(long handle, int k, boolean open) {
+        if (k < 0 || k > GLFW.GLFW_KEY_LAST) return;
+        boolean down = GLFW.glfwGetKey(handle, k) == GLFW.GLFW_PRESS;
+        if (down && !HELD[k] && open) LATCH[k] = true;
+        HELD[k] = down;
+    }
+
+    private static void processKeys(MinecraftClient mc) {
+        if (mc.currentScreen == null) {
+            for (Module m : MODULES) {
+                int k = m.getKey();
+                if (k >= 0 && k <= GLFW.GLFW_KEY_LAST && LATCH[k]) m.toggle();
+            }
+            // Right Shift always opens the menu, even if its bind was changed or cleared.
+            if (LATCH[GLFW.GLFW_KEY_RIGHT_SHIFT]) clickGui.toggle();
         }
-        for (int i = 0; i < MODULES.size(); i++) {
-            int k = MODULES.get(i).getKey();
-            if (k >= 0 && k <= GLFW.GLFW_KEY_LAST) PREV_DOWN[k] = down[i];
-        }
+        java.util.Arrays.fill(LATCH, false);
     }
 
     /** A module that throws is switched off instead of crashing the game. */

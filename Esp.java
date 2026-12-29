@@ -79,6 +79,7 @@ public final class Esp extends Module {
 
     @Override
     public void onHud(DrawContext ctx, MinecraftClient mc) {
+        Overlay.espDrawn = 0;
         if (style.is("Glow")) return;
         ClientPlayerEntity p = mc.player;
         ClientWorld world = mc.world;
@@ -138,6 +139,7 @@ public final class Esp extends Module {
                 ctx.drawText(tr, d, (x1 + x2) / 2 - tr.getWidth(d) / 2, y2 + 3, color, true);
             }
 
+            Overlay.espDrawn = drawn;
             if (tracers.on()) {
                 float ox = sw / 2f;
                 float oy = tracerFrom.is("Bottom") ? sh : sh / 2f;

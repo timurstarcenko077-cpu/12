@@ -21,4 +21,7 @@ public final class ClickGuiModule extends Module {
     }
 
     @Override public boolean persistsEnabled() { return false; }
+
+    /** The menu key can be changed but never cleared. */
+    @Override public void setKey(int k) { if (k >= 0) super.setKey(k); }
 }

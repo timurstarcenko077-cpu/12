@@ -10,6 +10,11 @@ import net.minecraft.util.math.Vec3d;
 public final class Overlay {
     /** Tick progress of the current frame, set by ModuleManager before the HUD modules run. */
     public static float partial;
+    /** Added to the field of view when projecting. Use it if boxes sit slightly off the targets. */
+    public static double fovFix;
+    public static boolean viewOk;
+    public static double lastFov;
+    public static int espDrawn;
 
     private Overlay() {}
 
@@ -32,10 +37,15 @@ public final class Overlay {
     /** Camera of this frame, or null outside first person. */
     public static View view(DrawContext ctx, MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
-        if (p == null || !mc.options.getPerspective().isFirstPerson()) return null;
+        if (p == null || !mc.options.getPerspective().isFirstPerson()) {
+            viewOk = false;
+            return null;
+        }
+        viewOk = true;
+        lastFov = mc.options.getFov().getValue() + fovFix;
         Vec3d eye = p.getCameraPosVec(partial);
         return new View(eye.x, eye.y, eye.z, p.getYaw(partial), p.getPitch(partial),
-                mc.options.getFov().getValue(), ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight());
+                lastFov, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight());
     }
 
     /** Screen bounds {minX, minY, maxX, maxY} of a world box, or null if any corner is behind the camera. */
