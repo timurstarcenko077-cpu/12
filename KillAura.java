@@ -32,7 +32,7 @@ public final class KillAura extends Module {
     private final NumberSetting fov = add(new NumberSetting("FOV", 180, 30, 360, 5));
     private final BoolSetting players = add(new BoolSetting("Players", true));
     private final BoolSetting hostile = add(new BoolSetting("Hostile", true));
-    private final BoolSetting passive = add(new BoolSetting("Passive", false));
+    private final BoolSetting passive = add(new BoolSetting("Animals", false));
     private final BoolSetting invisible = add(new BoolSetting("Invisible", false));
     private final BoolSetting walls = add(new BoolSetting("Through walls", false));
     private final BoolSetting keepTarget = add(new BoolSetting("Keep target", true));

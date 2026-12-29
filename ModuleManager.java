@@ -5,6 +5,7 @@ import dev.wrench.config.ProfileManager;
 import dev.wrench.module.client.ClickGuiModule;
 import dev.wrench.module.client.InterfaceModule;
 import dev.wrench.module.combat.KillAura;
+import dev.wrench.module.combat.TriggerBot;
 import dev.wrench.module.movement.Sprint;
 import dev.wrench.module.visual.Esp;
 import dev.wrench.module.visual.Fullbright;
@@ -46,6 +47,7 @@ public final class ModuleManager {
         register(new InterfaceModule());
         clickGui = register(new ClickGuiModule());
         killAura = register(new KillAura());
+        register(new TriggerBot());
         register(new Esp());
         register(new TargetHudModule(killAura));
         register(new Sprint());

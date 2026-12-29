@@ -19,7 +19,7 @@ public final class Esp extends Module {
     private final NumberSetting range = add(new NumberSetting("Range", 96, 16, 256, 8));
     private final BoolSetting players = add(new BoolSetting("Players", true));
     private final BoolSetting hostile = add(new BoolSetting("Hostile", true));
-    private final BoolSetting passive = add(new BoolSetting("Passive", false));
+    private final BoolSetting passive = add(new BoolSetting("Animals", false));
     private final BoolSetting invisible = add(new BoolSetting("Invisible", true));
     private final ModeSetting colors = add(new ModeSetting("Color", "By type", "Vanilla", "By type", "Accent", "Rainbow"));
 
