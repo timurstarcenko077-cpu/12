@@ -157,6 +157,9 @@ public final class ClickGui extends Screen {
         if (in.leftPressed) searchFocused = overSearch;
 
         // window
+        for (int i = 7; i >= 1; i--) {
+            rrect(ctx, wx - i, wy - i, winW + 2 * i, winH + 2 * i, Theme.withAlpha(0xFF000000, 0.045f));
+        }
         rrect(ctx, wx - 1, wy - 1, winW + 2, winH + 2, Theme.withAlpha(accent, 0.5f));
         rrect(ctx, wx, wy, winW, winH, BG_WINDOW);
         ctx.fill(wx, wy, wx + winW / 2, wy + 2, Theme.accent(0f));

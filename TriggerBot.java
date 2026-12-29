@@ -6,6 +6,7 @@ import dev.wrench.core.setting.BoolSetting;
 import dev.wrench.core.setting.ModeSetting;
 import dev.wrench.core.setting.NumberSetting;
 import dev.wrench.util.EntityKind;
+import dev.wrench.util.TargetFilter;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
@@ -18,10 +19,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Hits whatever is under the crosshair. It never turns the camera. */
 public final class TriggerBot extends Module {
-    private final BoolSetting players = add(new BoolSetting("Players", true));
-    private final BoolSetting hostile = add(new BoolSetting("Hostile", true));
-    /** Every non-hostile mob: animals, villagers, golems and so on. */
-    private final BoolSetting animals = add(new BoolSetting("Animals", false));
+    /** Players, Animals (every non-hostile mob) or both. */
+    private final ModeSetting targets = add(new ModeSetting("Targets", "Players", TargetFilter.OPTIONS));
     private final BoolSetting invisible = add(new BoolSetting("Invisible", false));
     private final ModeSetting timing = add(new ModeSetting("Timing", "Cooldown", "Cooldown", "CPS"));
     private final NumberSetting cooldown = add(new NumberSetting("Cooldown", 0.95, 0.5, 1.0, 0.01));
@@ -67,11 +66,6 @@ public final class TriggerBot extends Module {
     private boolean allowed(ClientPlayerEntity p, LivingEntity le) {
         if (le == p || !le.isAlive() || le.isSpectator() || le.getHealth() <= 0f) return false;
         if (le.isInvisible() && !invisible.on()) return false;
-        return switch (EntityKind.of(le)) {
-            case PLAYER -> players.on();
-            case HOSTILE -> hostile.on();
-            case PASSIVE -> animals.on();
-            case IGNORED -> false;
-        };
+        return TargetFilter.kindAllowed(targets.get(), EntityKind.of(le));
     }
 }

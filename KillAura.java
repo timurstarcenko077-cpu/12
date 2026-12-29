@@ -9,6 +9,7 @@ import dev.wrench.rotation.RotationEngine;
 import dev.wrench.rotation.RotationMath;
 import dev.wrench.rotation.RotationMath.Rot;
 import dev.wrench.util.EntityKind;
+import dev.wrench.util.TargetFilter;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -30,9 +31,7 @@ public final class KillAura extends Module {
     private final NumberSetting range = add(new NumberSetting("Range", 3.0, 2.0, 6.0, 0.1));
     private final ModeSetting priority = add(new ModeSetting("Priority", "Distance", "Distance", "Health", "Angle"));
     private final NumberSetting fov = add(new NumberSetting("FOV", 180, 30, 360, 5));
-    private final BoolSetting players = add(new BoolSetting("Players", true));
-    private final BoolSetting hostile = add(new BoolSetting("Hostile", true));
-    private final BoolSetting passive = add(new BoolSetting("Animals", false));
+    private final ModeSetting targets = add(new ModeSetting("Targets", "Players", TargetFilter.OPTIONS));
     private final BoolSetting invisible = add(new BoolSetting("Invisible", false));
     private final BoolSetting walls = add(new BoolSetting("Through walls", false));
     private final BoolSetting keepTarget = add(new BoolSetting("Keep target", true));
@@ -218,12 +217,7 @@ public final class KillAura extends Module {
     private boolean isValid(ClientPlayerEntity p, LivingEntity le) {
         if (le == p || !le.isAlive() || le.isSpectator() || le.getHealth() <= 0f) return false;
         if (le.isInvisible() && !invisible.on()) return false;
-        return switch (EntityKind.of(le)) {
-            case PLAYER -> players.on();
-            case HOSTILE -> hostile.on();
-            case PASSIVE -> passive.on();
-            case IGNORED -> false;
-        };
+return TargetFilter.kindAllowed(targets.get(), EntityKind.of(le));
     }
 
     private Vec3d aimPointOf(LivingEntity le, Vec3d eye) {

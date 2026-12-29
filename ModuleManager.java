@@ -9,7 +9,9 @@ import dev.wrench.module.combat.TriggerBot;
 import dev.wrench.module.movement.Sprint;
 import dev.wrench.module.visual.Esp;
 import dev.wrench.module.visual.Fullbright;
+import dev.wrench.module.visual.TargetEsp;
 import dev.wrench.module.visual.TargetHudModule;
+import dev.wrench.render.Overlay;
 import dev.wrench.rotation.RotationEngine;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -49,6 +51,7 @@ public final class ModuleManager {
         killAura = register(new KillAura());
         register(new TriggerBot());
         register(new Esp());
+        register(new TargetEsp(killAura));
         register(new TargetHudModule(killAura));
         register(new Sprint());
         register(new Fullbright());
@@ -61,6 +64,7 @@ public final class ModuleManager {
                 (ctx, tickCounter) -> {
                     MinecraftClient mc = MinecraftClient.getInstance();
                     if (mc.player == null) return;
+                    Overlay.partial = tickCounter.getTickProgress(false);
                     for (Module m : MODULES) {
                         if (m.isEnabled()) guarded(m, () -> m.onHud(ctx, mc));
                     }
