@@ -6,7 +6,13 @@ import dev.wrench.module.client.ClickGuiModule;
 import dev.wrench.module.client.InterfaceModule;
 import dev.wrench.module.combat.KillAura;
 import dev.wrench.module.combat.TriggerBot;
+import dev.wrench.module.movement.Fly;
+import dev.wrench.module.movement.NoFall;
+import dev.wrench.module.movement.Velocity;
 import dev.wrench.module.movement.Sprint;
+import dev.wrench.module.visual.ChestEsp;
+import dev.wrench.module.visual.ItemEsp;
+import dev.wrench.module.visual.OreEsp;
 import dev.wrench.module.visual.Esp;
 import dev.wrench.module.visual.Fullbright;
 import dev.wrench.module.visual.TargetEsp;
@@ -51,8 +57,14 @@ public final class ModuleManager {
         register(new TriggerBot());
         register(new Esp());
         register(new TargetEsp(killAura));
+        register(new ItemEsp());
+        register(new ChestEsp());
+        register(new OreEsp());
         register(new TargetHudModule(killAura));
         register(new Sprint());
+        register(new Fly());
+        register(new NoFall());
+        register(new Velocity());
         register(new Fullbright());
 
         ClientTickEvents.START_CLIENT_TICK.register(ModuleManager::preTick);

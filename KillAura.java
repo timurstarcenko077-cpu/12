@@ -9,6 +9,7 @@ import dev.wrench.rotation.RotationEngine;
 import dev.wrench.rotation.RotationMath;
 import dev.wrench.rotation.RotationMath.Rot;
 import dev.wrench.util.EntityKind;
+import dev.wrench.util.FriendManager;
 import dev.wrench.util.TargetFilter;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -33,6 +34,7 @@ public final class KillAura extends Module {
     private final NumberSetting fov = add(new NumberSetting("FOV", 180, 30, 360, 5));
     private final ModeSetting targets = add(new ModeSetting("Targets", "Players", TargetFilter.OPTIONS));
     private final BoolSetting invisible = add(new BoolSetting("Invisible", false));
+    private final BoolSetting ignoreFriends = add(new BoolSetting("Ignore friends", true));
     private final BoolSetting walls = add(new BoolSetting("Through walls", false));
     private final BoolSetting keepTarget = add(new BoolSetting("Keep target", true));
 
@@ -217,6 +219,7 @@ public final class KillAura extends Module {
     private boolean isValid(ClientPlayerEntity p, LivingEntity le) {
         if (le == p || !le.isAlive() || le.isSpectator() || le.getHealth() <= 0f) return false;
         if (le.isInvisible() && !invisible.on()) return false;
+        if (ignoreFriends.on() && EntityKind.of(le) == EntityKind.PLAYER && FriendManager.isFriend(le.getName().getString())) return false;
 return TargetFilter.kindAllowed(targets.get(), EntityKind.of(le));
     }
 

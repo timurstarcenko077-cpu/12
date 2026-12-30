@@ -8,6 +8,7 @@ import dev.wrench.core.setting.NumberSetting;
 import dev.wrench.gui.Theme;
 import dev.wrench.render.Overlay;
 import dev.wrench.util.EntityKind;
+import dev.wrench.util.FriendManager;
 import dev.wrench.util.TargetFilter;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -59,6 +60,7 @@ public final class Esp extends Module {
     }
 
     private int colorFor(LivingEntity le) {
+        if (EntityKind.of(le) == EntityKind.PLAYER && FriendManager.isFriend(le.getName().getString())) return 0xFF55FF55;
         return switch (colors.get()) {
             case "Accent" -> Theme.accent(0f);
             case "Health" -> Theme.lerp(0xFFFF4D4D, 0xFF4DFF88, healthFraction(le));

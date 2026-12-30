@@ -6,6 +6,7 @@ import dev.wrench.core.setting.BoolSetting;
 import dev.wrench.core.setting.ModeSetting;
 import dev.wrench.core.setting.NumberSetting;
 import dev.wrench.util.EntityKind;
+import dev.wrench.util.FriendManager;
 import dev.wrench.util.TargetFilter;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -22,6 +23,7 @@ public final class TriggerBot extends Module {
     /** Players, Animals (every non-hostile mob) or both. */
     private final ModeSetting targets = add(new ModeSetting("Targets", "Players", TargetFilter.OPTIONS));
     private final BoolSetting invisible = add(new BoolSetting("Invisible", false));
+    private final BoolSetting ignoreFriends = add(new BoolSetting("Ignore friends", true));
     private final ModeSetting timing = add(new ModeSetting("Timing", "Cooldown", "Cooldown", "CPS"));
     private final NumberSetting cooldown = add(new NumberSetting("Cooldown", 0.95, 0.5, 1.0, 0.01));
     private final NumberSetting cpsMin = add(new NumberSetting("CPS min", 8, 1, 20, 1));
@@ -66,6 +68,7 @@ public final class TriggerBot extends Module {
     private boolean allowed(ClientPlayerEntity p, LivingEntity le) {
         if (le == p || !le.isAlive() || le.isSpectator() || le.getHealth() <= 0f) return false;
         if (le.isInvisible() && !invisible.on()) return false;
+        if (ignoreFriends.on() && EntityKind.of(le) == EntityKind.PLAYER && FriendManager.isFriend(le.getName().getString())) return false;
         return TargetFilter.kindAllowed(targets.get(), EntityKind.of(le));
     }
 }
